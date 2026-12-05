@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portale Integrato | Villaggio Globale - Biblioteca Zotero &amp; Assegnazione Tesine</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; width: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #1b4332; }
+    .unified-nav {
+      height: 48px;
+      background: #1b4332;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1rem;
+      border-bottom: 1px solid #2d6a4f;
+      z-index: 9999;
+    }
+    .unified-brand {
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #d8f3dc;
+      white-space: nowrap;
+    }
+    .unified-tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .u-tab-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #d8f3dc;
+      border: 1px solid rgba(216, 243, 220, 0.25);
+      padding: 0.4rem 0.95rem;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .u-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .u-tab-btn.active {
+      background: #ffffff;
+      color: #1b4332;
+      border-color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .view-container {
+      width: 100%;
+      height: calc(100% - 48px);
+      position: relative;
+      background: #f8fafc;
+    }
+    iframe.portal-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+    }
+    iframe.portal-frame.active {
+      display: block;
+    }
+    @media (max-width: 600px) {
+      .unified-brand span.hide-mobile { display: none; }
+      .u-tab-btn { padding: 0.35rem 0.65rem; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="unified-nav">
+    <div class="unified-brand">
+      <span>🌿 Villaggio Globale</span>
+      <span class="hide-mobile">• Portale Unificato</span>
+    </div>
+    <div class="unified-tabs">
+      <button id="btnViewBib" class="u-tab-btn active" onclick="switchPortalView('bib')">
+        📚 Biblioteca Digitale &amp; Zotero
+      </button>
+      <button id="btnViewTesine" class="u-tab-btn" onclick="switchPortalView('tesine')">
+        🎓 Scelta &amp; Assegnazione Tesine
+      </button>
+    </div>
+  </nav>
+  <div class="view-container">
+    <iframe id="frameBib" class="portal-frame active" src="index.html" title="Biblioteca Digitale Online"></iframe>
+    <iframe id="frameTesine" class="portal-frame" src="tesine.html" title="Portale Assegnazione Tesine"></iframe>
+  </div>
+
+  <script>
+    function switchPortalView(view) {
+      const frameBib = document.getElementById('frameBib');
+      const frameTesine = document.getElementById('frameTesine');
+      const btnBib = document.getElementById('btnViewBib');
+      const btnTesine = document.getElementById('btnViewTesine');
+      if (view === 'bib') {
+        frameBib.classList.add('active');
+        frameTesine.classList.remove('active');
+        btnBib.classList.add('active');
+        btnTesine.classList.remove('active');
+      } else {
+        frameTesine.classList.add('active');
+        frameBib.classList.remove('active');
+        btnTesine.classList.add('active');
+        btnBib.classList.remove('active');
+      }
+    }
+  </script>
+</body>
+</html>

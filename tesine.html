@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Villaggio Globale - Assegnazione Tesine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- ================= VISTA SBLOCCO PIN ================= -->
+  <div id="authScreen" class="flex min-h-screen items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-100 p-8 text-center">
+      <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-800">Portale Assegnazione Tesine</h1>
+      <p class="text-sm text-slate-500 mt-1 mb-6">Villaggio Globale • IUP / Master / OMP</p>
+      
+      <form id="pinForm" onsubmit="handleAuth(event)" class="space-y-4">
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 border-l-4 border-l-amber-500 text-amber-900 text-xs font-bold flex items-center justify-center gap-2">
+          <i class="fa-solid fa-key text-amber-600 text-sm"></i>
+          <span>Se non conosci il PIN, chiedilo in segreteria.</span>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 text-left">Inserisci il PIN di accesso</label>
+          <input type="password" id="pinInput" placeholder="Inserisci PIN istituzionale" required class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-center text-lg tracking-widest font-mono">
+        </div>
+        <p id="authError" class="text-sm text-rose-500 hidden"></p>
+        <button type="submit" id="btnAuth" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl transition shadow-lg shadow-emerald-600/20">
+          Accedi al Catalogo
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= VISTA PRINCIPALE ================= -->
+  <div id="mainDashboard" class="hidden min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div>
+          <h1 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+            <span class="text-emerald-600"><i class="fa-solid fa-book-bookmark"></i></span> 
+            Elenco Argomenti Tesine
+          </h1>
+          <p class="text-xs text-slate-500">IUP, Master e Operatore Mindfulness Psicosomatica</p>
+        </div>
+        
+        <!-- Link Risorse Rapide & Strumenti Segreteria/Staff -->
+        <div class="flex items-center gap-2 flex-wrap justify-center sm:justify-end">
+          <button type="button" onclick="openAddThesisModal()" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg flex items-center gap-1.5 transition shadow-sm">
+            <i class="fa-solid fa-plus"></i> Aggiungi Argomento
+          </button>
+          <button type="button" id="btnStaffToggle" onclick="toggleStaffMode()" class="text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-2 rounded-lg flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-sliders"></i> <span id="btnStaffToggleText">Gestione Segreteria/Staff</span>
+          </button>
+          <a href="https://drive.google.com/drive/u/0/folders/1omY883YJg6zcrLjzah1u0qrRFaXJ-4Yf" target="_blank" rel="noreferrer" class="text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-file-pdf text-rose-500"></i> Come scrivere la tesina?
+</a>
+          <a href="index.html" onclick="return openBibPage(event)" rel="noreferrer" class="text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-layer-group text-sky-500"></i> Zotero / Archivio
+          </a>
+          <button onclick="logout()" class="text-xs font-medium text-slate-400 hover:text-slate-600 px-2 py-2">
+            Esci <i class="fa-solid fa-arrow-right-from-bracket ml-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra attiva modalità Segreteria/Staff -->
+      <div id="staffActiveBanner" class="hidden bg-amber-50 border-t border-amber-200 px-4 sm:px-6 lg:px-8 py-2">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+          <div class="flex items-center gap-2 font-medium">
+            <i class="fa-solid fa-pen-ruler text-amber-600"></i>
+            <span>Modalità <strong>Segreteria/Staff</strong> attiva: puoi aggiungere, modificare o eliminare gli argomenti sulle schede.</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportFilteredCsv()" class="px-2.5 py-1 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-md font-semibold transition flex items-center gap-1">
+              <i class="fa-solid fa-file-csv text-emerald-600"></i> Esporta Elenco (CSV)
+            </button>
+            <button type="button" onclick="lockStaffMode()" class="px-2.5 py-1 bg-amber-200/70 hover:bg-amber-200 text-amber-900 rounded-md font-semibold transition">
+              Chiudi Gestione
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toolbar Filtri & Ricerca -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-col lg:flex-row gap-3 items-center justify-between">
+          <!-- Search bar -->
+          <div class="relative w-full lg:w-96">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+            <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Cerca argomento, allievo o parola chiave..." class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+
+          <!-- Filter tabs -->
+          <div class="flex items-center gap-2 flex-wrap w-full lg:w-auto">
+            <button onclick="setFilter('all')" id="filter-all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Tutte (<span id="count-all">0</span>)
+            </button>
+            <button onclick="setFilter('libera')" id="filter-libera" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200">
+              Solo Libere (<span id="count-libere">0</span>)
+            </button>
+            <button onclick="setFilter('occupata')" id="filter-occupata" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200">
+              Assegnate (<span id="count-occupate">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtri secondari: Corso & Anno Accademico -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2 border-t border-slate-100">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 self-center hidden sm:inline">Filtra assegnazioni:</span>
+          <select id="filterCorso" onchange="applyFilters()" class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs bg-slate-50 text-slate-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <option value="">Tutti i corsi</option>
+            <option value="I IUP">I IUP</option>
+            <option value="II IUP">II IUP</option>
+            <option value="III IUP">III IUP</option>
+            <option value="IV IUP">IV IUP</option>
+            <option value="I Master">I Master</option>
+            <option value="II Master">II Master</option>
+            <option value="Operatore Mindfulness">Operatore Mindfulness</option>
+          </select>
+
+          <select id="filterAnnoAccademico" onchange="applyFilters()" class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs bg-slate-50 text-slate-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <option value="">Tutti gli anni accademici</option>
+            <option value="2024-2025">2024-2025</option>
+            <option value="2025-2026">2025-2026</option>
+            <option value="2026-2027">2026-2027</option>
+            <option value="2027-2028">2027-2028</option>
+            <option value="2028-2029">2028-2029</option>
+            <option value="2029-2030">2029-2030</option>
+            <option value="2030-2031">2030-2031</option>
+            <option value="2031-2032">2031-2032</option>
+            <option value="2032-2033">2032-2033</option>
+            <option value="2033-2034">2033-2034</option>
+          </select>
+
+          <button type="button" id="btnResetExtraFilters" onclick="resetExtraFilters()" class="hidden text-xs text-rose-600 hover:text-rose-700 font-medium px-2 py-1 text-left sm:text-center">
+            <i class="fa-solid fa-xmark mr-1"></i>Azzera filtri
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading skeleton -->
+      <div id="loading" class="text-center py-20">
+        <i class="fa-solid fa-circle-notch fa-spin text-3xl text-emerald-600 mb-3"></i>
+        <p class="text-sm text-slate-500">Sincronizzazione con il foglio tesine in corso...</p>
+      </div>
+
+      <!-- Griglia Tesine -->
+      <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6"></div>
+      
+      <div id="noResults" class="hidden text-center py-16">
+        <i class="fa-solid fa-inbox text-4xl text-slate-300 mb-2"></i>
+        <p class="text-slate-500 text-sm">Nessuna tesina trovata con i filtri correnti.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALE PRENOTAZIONE ================= -->
+  <div id="bookingModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-6 shadow-2xl border border-slate-100">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">Seleziona e Prenota Tesina</h3>
+          <p class="text-xs text-slate-500">I dati verranno registrati direttamente sul foglio ufficiale.</p>
+        </div>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="p-3 bg-slate-50 rounded-xl mb-4 border border-slate-200">
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Argomento</p>
+        <p id="modalTopic" class="text-sm font-semibold text-slate-700 leading-snug"></p>
+      </div>
+
+      <form id="bookingForm" onsubmit="submitBooking(event)" class="space-y-4">
+        <input type="hidden" id="modalRowIndex">
+        
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nome *</label>
+            <input type="text" id="inputNome" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cognome *</label>
+            <input type="text" id="inputCognome" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Corso di appartenenza *</label>
+            <select id="inputAnnoCorso" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="">-- Seleziona un corso --</option>
+              <option value="I IUP">I IUP</option>
+              <option value="II IUP">II IUP</option>
+              <option value="III IUP">III IUP</option>
+              <option value="IV IUP">IV IUP</option>
+              <option value="I Master">I Master</option>
+              <option value="II Master">II Master</option>
+              <option value="Operatore Mindfulness">Operatore Mindfulness</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Anno Accademico *</label>
+            <select id="inputAnnoAccademico" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="">-- Seleziona anno --</option>
+              <option value="2024-2025">2024-2025</option>
+              <option value="2025-2026">2025-2026</option>
+              <option value="2026-2027">2026-2027</option>
+              <option value="2027-2028">2027-2028</option>
+              <option value="2028-2029">2028-2029</option>
+              <option value="2029-2030">2029-2030</option>
+              <option value="2030-2031">2030-2031</option>
+              <option value="2031-2032">2031-2032</option>
+              <option value="2032-2033">2032-2033</option>
+              <option value="2033-2034">2033-2034</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="bookingError" class="text-xs text-rose-500 hidden"></p>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-sm font-medium hover:bg-slate-50">Annulla</button>
+          <button type="submit" id="btnSubmitBooking" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition shadow-lg shadow-emerald-600/20">
+            Conferma Scelta
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODALE RILASCIO / ANNULLAMENTO TESINA ================= -->
+  <div id="releaseModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-6 shadow-2xl border border-slate-100">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">Modifica / Libera Tesina</h3>
+          <p class="text-xs text-slate-500">Conferma la tua identità per annullare l'assegnazione e scegliere un'altra tesina.</p>
+        </div>
+        <button type="button" onclick="closeReleaseModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="p-3 bg-slate-50 rounded-xl mb-4 border border-slate-200">
+        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Argomento attualmente assegnato</p>
+        <p id="releaseModalTopic" class="text-sm font-semibold text-slate-700 leading-snug"></p>
+      </div>
+
+      <div class="p-3 mb-4 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600 leading-relaxed">
+        <strong class="text-slate-800"><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>Verifica di sicurezza (come una password):</strong><br>
+        Inserisci <strong>Nome</strong> e <strong>Cognome</strong> <u>esattamente come sono scritti sulla scheda</u> (rispettando maiuscole, minuscole, accenti e spazi). Se coincidono, la tesina tornerà subito libera.
+      </div>
+
+      <form id="releaseForm" onsubmit="submitRelease(event)" class="space-y-4">
+        <input type="hidden" id="releaseModalRowIndex">
+        
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nome esatto registrato *</label>
+            <input type="text" id="releaseInputNome" required autocomplete="off" placeholder="Rispetta maiuscole/accenti" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cognome esatto registrato *</label>
+            <input type="text" id="releaseInputCognome" required autocomplete="off" placeholder="Rispetta maiuscole/accenti" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <p id="releaseError" class="text-xs text-rose-500 hidden font-medium"></p>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeReleaseModal()" class="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-sm font-medium hover:bg-slate-50">Annulla</button>
+          <button type="submit" id="btnSubmitRelease" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition shadow-lg shadow-emerald-600/20">
+            Conferma e Libera Tesina
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODALE AGGIUNTA ARGOMENTO (SEGRETERIA/STAFF) ================= -->
+  <div id="addThesisModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">Aggiungi Nuovo Argomento Tesina</h3>
+          <p class="text-xs text-slate-500">Inserisci uno o più argomenti direttamente nel foglio ufficiale senza aprire Drive.</p>
+        </div>
+        <button type="button" onclick="closeAddThesisModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form id="addThesisForm" onsubmit="submitAddThesis(event)" class="space-y-4">
+        <div class="flex items-center justify-between p-2.5 bg-emerald-50/70 border border-emerald-200 rounded-xl">
+          <span class="text-xs font-medium text-emerald-900">Modalità inserimento multiplo (un argomento per riga)</span>
+          <input type="checkbox" id="bulkAddToggle" onchange="toggleBulkAddMode(this.checked)" class="w-4 h-4 accent-emerald-600 cursor-pointer">
+        </div>
+
+        <div id="singleThesisFields" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Argomento della Tesi *</label>
+            <textarea id="inputNewArgomento" rows="2" required placeholder="Es. Coerenza interemisferica EEG e stati meditativi profondi" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Titolo specifico (opzionale)</label>
+            <input type="text" id="inputNewTitolo" placeholder="Lascia vuoto se non ancora definito" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div id="bulkThesisFields" class="hidden space-y-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Elenco Argomenti (uno per riga) *</label>
+          <textarea id="inputBulkArgomenti" rows="6" placeholder="Incolla qui gli argomenti, uno per riga. Le righe vuote verranno ignorate automaticamente." class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+        </div>
+
+        <p id="addThesisError" class="text-xs text-rose-500 hidden font-medium"></p>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddThesisModal()" class="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-sm font-medium hover:bg-slate-50">Annulla</button>
+          <button type="submit" id="btnSubmitAddThesis" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition shadow-lg shadow-emerald-600/20">
+            Salva nel Foglio
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODALE MODIFICA ARGOMENTO (SEGRETERIA/STAFF) ================= -->
+  <div id="editThesisModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-6 shadow-2xl border border-slate-100">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">Modifica Argomento / Titolo</h3>
+          <p class="text-xs text-slate-500">Aggiorna direttamente il testo della riga nel foglio Google.</p>
+        </div>
+        <button type="button" onclick="closeEditThesisModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form id="editThesisForm" onsubmit="submitEditThesis(event)" class="space-y-4">
+        <input type="hidden" id="editModalRowIndex">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Argomento della Tesi *</label>
+          <textarea id="editInputArgomento" rows="3" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Titolo specifico (opzionale)</label>
+          <input type="text" id="editInputTitolo" placeholder="Lascia vuoto se non presente" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+
+        <p id="editThesisError" class="text-xs text-rose-500 hidden font-medium"></p>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditThesisModal()" class="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl text-sm font-medium hover:bg-slate-50">Annulla</button>
+          <button type="submit" id="btnSubmitEditThesis" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition shadow-lg shadow-emerald-600/20">
+            Salva Modifiche
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwF300v8MyiQfWOh3TY8TrgFNw5CVb6mKuy0AwhjaHIohBQ5a1KNBg8Cf5XOfVejQrzXg/exec"; 
+
+    let currentPin = "";
+    let staffMode = false;
+    let tesineList = [];
+    let currentFilter = "all";
+
+    const PIN_ISTITUZIONALE = "2026";
+
+    function openBibPage(e) {
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.switchPortalView === "function") {
+          if (e) e.preventDefault();
+          window.parent.switchPortalView("bib");
+          return false;
+        }
+      } catch (err) {}
+      return true;
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const pin = document.getElementById("pinInput").value.trim();
+      const errorEl = document.getElementById("authError");
+      const btn = document.getElementById("btnAuth");
+
+      if (pin !== PIN_ISTITUZIONALE) {
+        errorEl.innerText = "Codice PIN non corretto. Inserisci il PIN istituzionale.";
+        errorEl.classList.remove("hidden");
+        return;
+      }
+      
+      errorEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.innerText = "Verifica...";
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?pin=${encodeURIComponent(pin)}`);
+        const json = await res.json();
+        
+        if (json.success) {
+          currentPin = pin;
+          sessionStorage.setItem("tesine_pin", pin);
+          document.getElementById("authScreen").classList.add("hidden");
+          document.getElementById("mainDashboard").classList.remove("hidden");
+          loadData(json.data);
+        } else {
+          errorEl.innerText = json.error || "PIN errato";
+          errorEl.classList.remove("hidden");
+        }
+      } catch (err) {
+        errorEl.innerText = "Errore di connessione con il foglio Google.";
+        errorEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Accedi al Catalogo";
+      }
+    }
+
+    // Gestione Modalità Segreteria/Staff (senza secondo PIN)
+    function updateStaffUI() {
+      const banner = document.getElementById("staffActiveBanner");
+      const btnText = document.getElementById("btnStaffToggleText");
+      if (staffMode) {
+        banner.classList.remove("hidden");
+        btnText.innerText = "Segreteria/Staff Attiva";
+      } else {
+        banner.classList.add("hidden");
+        btnText.innerText = "Gestione Segreteria/Staff";
+      }
+      renderCards();
+    }
+
+    function toggleStaffMode() {
+      staffMode = !staffMode;
+      if (staffMode) sessionStorage.setItem("staff_tesine_mode", "1");
+      else sessionStorage.removeItem("staff_tesine_mode");
+      updateStaffUI();
+    }
+
+    function lockStaffMode() {
+      staffMode = false;
+      sessionStorage.removeItem("staff_tesine_mode");
+      updateStaffUI();
+    }
+
+    function loadData(data) {
+      tesineList = data;
+      document.getElementById("loading").classList.add("hidden");
+      updateCounters();
+      renderCards();
+    }
+
+    async function refreshData() {
+      try {
+        const res = await fetch(`${SCRIPT_URL}?pin=${encodeURIComponent(currentPin)}`);
+        const json = await res.json();
+        if (json.success) {
+          loadData(json.data);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function updateCounters() {
+      const total = tesineList.length;
+      const libere = tesineList.filter(t => t.stato === "libera").length;
+      const occupate = total - libere;
+
+      document.getElementById("count-all").innerText = total;
+      document.getElementById("count-libere").innerText = libere;
+      document.getElementById("count-occupate").innerText = occupate;
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll(".filter-btn").forEach(b => {
+        b.classList.remove("bg-emerald-50", "text-emerald-700", "border-emerald-200", "active");
+        b.classList.add("bg-slate-50", "text-slate-600", "border-slate-200");
+      });
+      const activeBtn = document.getElementById(`filter-${filter}`);
+      activeBtn.classList.remove("bg-slate-50", "text-slate-600", "border-slate-200");
+      activeBtn.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-200", "active");
+      renderCards();
+    }
+
+    function applyFilters() {
+      const corso = document.getElementById("filterCorso").value;
+      const aa = document.getElementById("filterAnnoAccademico").value;
+      const resetBtn = document.getElementById("btnResetExtraFilters");
+      if (corso || aa) resetBtn.classList.remove("hidden");
+      else resetBtn.classList.add("hidden");
+      renderCards();
+    }
+
+    function resetExtraFilters() {
+      document.getElementById("filterCorso").value = "";
+      document.getElementById("filterAnnoAccademico").value = "";
+      applyFilters();
+    }
+
+    function getFilteredList() {
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      const corsoFilter = document.getElementById("filterCorso").value;
+      const aaFilter = document.getElementById("filterAnnoAccademico").value;
+
+      return tesineList.filter(item => {
+        const matchesFilter = currentFilter === "all" || item.stato === currentFilter;
+        const matchesCorso = !corsoFilter || (item.annoCorso || "") === corsoFilter;
+        const matchesAA = !aaFilter || (item.annoAccademico || "") === aaFilter;
+        const matchesSearch = (item.argomento || "").toLowerCase().includes(search) || 
+                              (item.titolo || "").toLowerCase().includes(search) ||
+                              (item.nome || "").toLowerCase().includes(search) ||
+                              (item.cognome || "").toLowerCase().includes(search) ||
+                              (item.annoCorso || "").toLowerCase().includes(search) ||
+                              (item.annoAccademico || "").toLowerCase().includes(search);
+        return matchesFilter && matchesCorso && matchesAA && matchesSearch;
+      });
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("cardsGrid");
+      grid.innerHTML = "";
+
+      const filtered = getFilteredList();
+
+      if (filtered.length === 0) {
+        document.getElementById("noResults").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("noResults").classList.add("hidden");
+
+      filtered.forEach(t => {
+        const isFree = t.stato === "libera";
+        const card = document.createElement("div");
+        card.className = `p-5 bg-white rounded-2xl border transition shadow-sm flex flex-col justify-between ${
+          isFree ? "border-slate-200 hover:border-emerald-300 hover:shadow-md" : "border-slate-200 bg-slate-50/60"
+        }`;
+
+        const infoCorsoAnno = `${t.annoCorso || "Corso non specificato"}${t.annoAccademico ? ` • A.A. ${t.annoAccademico}` : ""}`;
+
+        const staffControlsHtml = staffMode ? `
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="openEditThesisModal(${t.rowIndex})"
+                    class="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition"
+                    title="Modifica argomento o titolo (Segreteria/Staff)">
+              <i class="fa-solid fa-pen-to-square text-xs"></i>
+            </button>
+            <button type="button" onclick="deleteThesisRow(${t.rowIndex}, '${escapeHtml(t.argomento)}')"
+                    class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                    title="Elimina riga dal foglio (Segreteria/Staff)">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        ` : "";
+
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-start gap-2 mb-3">
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                isFree ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"
+              }">
+                ${isFree ? "Disponibile" : "Assegnata"}
+              </span>
+              <div class="flex items-center gap-2">
+                ${t.dataConsegna ? `<span class="text-[11px] text-slate-400 font-mono">Consegna: ${t.dataConsegna}</span>` : ""}
+                ${staffControlsHtml}
+              </div>
+            </div>
+            <h4 class="font-semibold text-slate-800 text-sm leading-snug mb-2">${t.argomento}</h4>
+            ${t.titolo && t.titolo !== "-" ? `<p class="text-xs text-slate-500 mb-3 italic">"${t.titolo}"</p>` : ""}
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            ${
+              isFree 
+              ? `<button onclick="openBookingModal(${t.rowIndex}, '${escapeHtml(t.argomento)}')" 
+                        class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition">
+                   Scegli questa tesina
+                 </button>`
+              : `<div class="flex items-center justify-between gap-2">
+                   <div class="text-xs text-slate-600">
+                     <div class="font-medium text-slate-700"><i class="fa-regular fa-user text-slate-400 mr-1"></i> ${t.nome} ${t.cognome}</div>
+                     <div class="text-[11px] text-slate-400 mt-0.5">${infoCorsoAnno}</div>
+                   </div>
+                   <button type="button" onclick="openReleaseModal(${t.rowIndex}, '${escapeHtml(t.argomento)}')" 
+                           class="px-2.5 py-1.5 border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-slate-500 hover:text-rose-600 text-[11px] font-medium rounded-lg transition shrink-0"
+                           title="Hai cambiato idea? Libera la tua tesina">
+                     <i class="fa-solid fa-rotate-left mr-1"></i>Modifica / Libera
+                   </button>
+                 </div>`
+            }
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openBookingModal(rowIndex, topic) {
+      document.getElementById("modalRowIndex").value = rowIndex;
+      document.getElementById("modalTopic").innerText = topic;
+      document.getElementById("bookingError").classList.add("hidden");
+      document.getElementById("bookingModal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("bookingModal").classList.add("hidden");
+      document.getElementById("bookingForm").reset();
+    }
+
+    async function submitBooking(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitBooking");
+      const err = document.getElementById("bookingError");
+      
+      const payload = {
+        action: "book",
+        pin: currentPin,
+        rowIndex: document.getElementById("modalRowIndex").value,
+        nome: document.getElementById("inputNome").value.trim(),
+        cognome: document.getElementById("inputCognome").value.trim(),
+        annoCorso: document.getElementById("inputAnnoCorso").value,
+        annoAccademico: document.getElementById("inputAnnoAccademico").value
+      };
+
+      btn.disabled = true;
+      btn.innerText = "Registrazione...";
+      err.classList.add("hidden");
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+
+        if (json.success) {
+          closeModal();
+          await refreshData();
+        } else {
+          err.innerText = json.error || "Errore durante la prenotazione.";
+          err.classList.remove("hidden");
+        }
+      } catch (error) {
+        err.innerText = "Errore di connessione.";
+        err.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Conferma Scelta";
+      }
+    }
+
+    function openReleaseModal(rowIndex, topic) {
+      document.getElementById("releaseModalRowIndex").value = rowIndex;
+      document.getElementById("releaseModalTopic").innerText = topic;
+      document.getElementById("releaseError").classList.add("hidden");
+      document.getElementById("releaseForm").reset();
+      document.getElementById("releaseModal").classList.remove("hidden");
+    }
+
+    function closeReleaseModal() {
+      document.getElementById("releaseModal").classList.add("hidden");
+      document.getElementById("releaseForm").reset();
+    }
+
+    async function submitRelease(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitRelease");
+      const err = document.getElementById("releaseError");
+
+      const rowIdx = Number(document.getElementById("releaseModalRowIndex").value);
+      const inputNome = document.getElementById("releaseInputNome").value;
+      const inputCognome = document.getElementById("releaseInputCognome").value;
+
+      const targetItem = tesineList.find(item => Number(item.rowIndex) === rowIdx);
+      if (targetItem) {
+        if (inputNome !== targetItem.nome || inputCognome !== targetItem.cognome) {
+          err.innerText = "Nome o Cognome non coincidono esattamente con quelli registrati sulla scheda. Controlla maiuscole, minuscole, accenti e spazi.";
+          err.classList.remove("hidden");
+          return;
+        }
+      }
+
+      const payload = {
+        action: "release",
+        pin: currentPin,
+        rowIndex: rowIdx,
+        nome: inputNome,
+        cognome: inputCognome
+      };
+
+      btn.disabled = true;
+      btn.innerText = "Verifica e sblocco...";
+      err.classList.add("hidden");
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+
+        if (json.success) {
+          closeReleaseModal();
+          await refreshData();
+        } else {
+          err.innerText = json.error || "Impossibile liberare la tesina. Verifica i dati inseriti.";
+          err.classList.remove("hidden");
+        }
+      } catch (error) {
+        err.innerText = "Errore di connessione con il foglio Google.";
+        err.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Conferma e Libera Tesina";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    // ================= FUNZIONI SEGRETERIA / STAFF =================
+    function openAddThesisModal() {
+      document.getElementById("addThesisError").classList.add("hidden");
+      document.getElementById("addThesisForm").reset();
+      toggleBulkAddMode(false);
+      document.getElementById("addThesisModal").classList.remove("hidden");
+    }
+
+    function closeAddThesisModal() {
+      document.getElementById("addThesisModal").classList.add("hidden");
+      document.getElementById("addThesisForm").reset();
+    }
+
+    function toggleBulkAddMode(isBulk) {
+      const singleDiv = document.getElementById("singleThesisFields");
+      const bulkDiv = document.getElementById("bulkThesisFields");
+      const singleInput = document.getElementById("inputNewArgomento");
+      const bulkInput = document.getElementById("inputBulkArgomenti");
+
+      if (isBulk) {
+        singleDiv.classList.add("hidden");
+        bulkDiv.classList.remove("hidden");
+        singleInput.required = false;
+        bulkInput.required = true;
+      } else {
+        singleDiv.classList.remove("hidden");
+        bulkDiv.classList.add("hidden");
+        singleInput.required = true;
+        bulkInput.required = false;
+      }
+    }
+
+    async function submitAddThesis(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitAddThesis");
+      const err = document.getElementById("addThesisError");
+
+      const isBulk = document.getElementById("bulkAddToggle").checked;
+      let items = [];
+
+      if (isBulk) {
+        const lines = document.getElementById("inputBulkArgomenti").value
+          .split(/\r?\n/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        if (lines.length === 0) {
+          err.innerText = "Inserisci almeno un argomento.";
+          err.classList.remove("hidden");
+          return;
+        }
+        items = lines.map(arg => ({ argomento: arg, titolo: "" }));
+      } else {
+        const argomento = document.getElementById("inputNewArgomento").value.trim();
+        const titolo = document.getElementById("inputNewTitolo").value.trim();
+        if (!argomento) {
+          err.innerText = "Inserisci l'argomento della tesi.";
+          err.classList.remove("hidden");
+          return;
+        }
+        items = [{ argomento, titolo }];
+      }
+
+      const payload = {
+        action: "add",
+        pin: currentPin,
+        items: items
+      };
+
+      btn.disabled = true;
+      btn.innerText = "Salvataggio...";
+      err.classList.add("hidden");
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+
+        if (json.success) {
+          closeAddThesisModal();
+          await refreshData();
+          alert(items.length === 1
+            ? "Nuovo argomento aggiunto con successo al foglio!"
+            : `${items.length} nuovi argomenti aggiunti con successo al foglio!`);
+        } else {
+          err.innerText = json.error || "Errore durante l'inserimento.";
+          err.classList.remove("hidden");
+        }
+      } catch (error) {
+        err.innerText = "Errore di connessione con il foglio Google.";
+        err.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Salva nel Foglio";
+      }
+    }
+
+    function openEditThesisModal(rowIndex) {
+      const target = tesineList.find(item => Number(item.rowIndex) === Number(rowIndex));
+      if (!target) return;
+      document.getElementById("editModalRowIndex").value = rowIndex;
+      document.getElementById("editInputArgomento").value = target.argomento || "";
+      document.getElementById("editInputTitolo").value = (target.titolo && target.titolo !== "-") ? target.titolo : "";
+      document.getElementById("editThesisError").classList.add("hidden");
+      document.getElementById("editThesisModal").classList.remove("hidden");
+    }
+
+    function closeEditThesisModal() {
+      document.getElementById("editThesisModal").classList.add("hidden");
+      document.getElementById("editThesisForm").reset();
+    }
+
+    async function submitEditThesis(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitEditThesis");
+      const err = document.getElementById("editThesisError");
+
+      const rowIndex = Number(document.getElementById("editModalRowIndex").value);
+      const argomento = document.getElementById("editInputArgomento").value.trim();
+      const titolo = document.getElementById("editInputTitolo").value.trim();
+
+      if (!argomento) {
+        err.innerText = "L'argomento non può essere vuoto.";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "Salvataggio...";
+      err.classList.add("hidden");
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "edit",
+            pin: currentPin,
+            rowIndex: rowIndex,
+            argomento: argomento,
+            titolo: titolo
+          })
+        });
+        const json = await res.json();
+        if (json.success) {
+          closeEditThesisModal();
+          await refreshData();
+        } else {
+          err.innerText = json.error || "Errore durante la modifica.";
+          err.classList.remove("hidden");
+        }
+      } catch (error) {
+        err.innerText = "Errore di connessione con il foglio Google.";
+        err.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Salva Modifiche";
+      }
+    }
+
+    async function deleteThesisRow(rowIndex, topic) {
+      if (!confirm(`Vuoi eliminare definitivamente questa riga dal foglio Google?
+
+"${topic}"
+
+L'operazione non è reversibile.`)) {
+        return;
+      }
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "delete",
+            pin: currentPin,
+            rowIndex: Number(rowIndex)
+          })
+        });
+        const json = await res.json();
+        if (json.success) {
+          await refreshData();
+        } else {
+          alert(json.error || "Impossibile eliminare la riga.");
+        }
+      } catch (err) {
+        alert("Errore di connessione con il foglio Google.");
+      }
+    }
+
+    function exportFilteredCsv() {
+      const rows = getFilteredList();
+      if (!rows.length) {
+        alert("Nessun dato da esportare con i filtri correnti.");
+        return;
+      }
+      const esc = v => '"' + String(v || "").replace(/"/g, '""') + '"';
+      const header = ["Stato", "Argomento", "Titolo", "Nome", "Cognome", "Corso", "Anno Accademico"].map(esc).join(";");
+      const lines = rows.map(r => [
+        r.stato === "libera" ? "Disponibile" : "Assegnata",
+        r.argomento,
+        r.titolo === "-" ? "" : r.titolo,
+        r.nome,
+        r.cognome,
+        r.annoCorso,
+        r.annoAccademico
+      ].map(esc).join(";"));
+      const csvContent = "\uFEFF" + [header, ...lines].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Elenco_Tesine_Villaggio_Globale.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function logout() {
+      sessionStorage.removeItem("tesine_pin");
+      sessionStorage.removeItem("staff_tesine_mode");
+      location.reload();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedPin = sessionStorage.getItem("tesine_pin");
+      const savedStaffMode = sessionStorage.getItem("staff_tesine_mode");
+      if (savedStaffMode === "1") {
+        staffMode = true;
+      }
+      if (savedPin) {
+        document.getElementById("pinInput").value = savedPin;
+        currentPin = savedPin;
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("mainDashboard").classList.remove("hidden");
+        updateStaffUI();
+        refreshData();
+      }
+    });
+  </script>
+
+</body>
+</html>
