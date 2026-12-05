@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual CMS — danielebrundu.it</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --danger: #dc2626;
+      --canvas-bg: #e2e8f0;
+    }
+
+    body.dark-theme {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --success: #22c55e;
+      --success-hover: #16a34a;
+      --danger: #ef4444;
+      --canvas-bg: #0b1120;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    header {
+      height: 56px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    select, input[type="text"], input[type="password"], input[type="number"], textarea {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+    button:hover { background: var(--bg); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.success {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+      font-weight: 600;
+    }
+    button.success:hover { background: var(--success-hover); }
+    button.danger {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    body.dark-theme button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    button.danger:hover { background: var(--danger); color: #ffffff; }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Canvas Area */
+    .canvas-wrap {
+      flex: 1;
+      background: var(--canvas-bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-bar {
+      height: 36px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    iframe#previewFrame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+      transition: width 0.2s ease;
+      margin: 0 auto;
+    }
+    iframe#previewFrame.mobile-view {
+      width: 390px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Inspector Sidebar */
+    aside.inspector {
+      width: 335px;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 16px;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--panel);
+      cursor: pointer;
+      padding: 2px;
+    }
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 28px 12px;
+      line-height: 1.5;
+    }
+    .tag-pill {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Modal Login / Token */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+    }
+    .modal h2 { margin: 0; font-size: 18px; }
+    .modal p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .hidden { display: none !important; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Login / Config Modal -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Visual CMS — danielebrundu.it</h2>
+      <p>Inserisci il tuo <strong>GitHub Personal Access Token</strong> (con permesso <code>repo</code>). Viene salvato solo nella memoria locale di questo browser (<code>localStorage</code>) e mai inviato a server esterni.</p>
+      <div class="field">
+        <label>Repository GitHub</label>
+        <input type="text" id="repoInput" value="divergentfreedom/danielebrundu-new" />
+      </div>
+      <div class="field">
+        <label>Branch</label>
+        <input type="text" id="branchInput" value="main" />
+      </div>
+      <div class="field">
+        <label>GitHub Token (ghp_... o github_pat_...)</label>
+        <input type="password" id="tokenInput" placeholder="Incolla qui il tuo token GitHub" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+        <button class="primary" id="connectBtn">Connetti al sito</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Toolbar -->
+  <header>
+    <div class="brand">
+      <span>Visual CMS</span>
+      <span class="badge" id="repoBadge">danielebrundu-new</span>
+    </div>
+
+    <div class="controls">
+      <select id="pageSelect" title="Seleziona pagina HTML">
+        <option value="">Caricamento pagine...</option>
+      </select>
+      <button id="reloadPageBtn" title="Ricarica pagina da GitHub">Ricarica</button>
+      <button id="undoBtn" disabled title="Annulla ultima modifica">Annulla</button>
+      <button id="viewportBtn" title="Alterna vista Desktop / Smartphone">Vista Mobile</button>
+      <button id="themeBtn" title="Alterna tema Chiaro / Scuro">Tema Scuro</button>
+      <button id="settingsBtn" title="Impostazioni Token GitHub">Token</button>
+      <button class="success" id="publishBtn" disabled>Pubblica su GitHub</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <div class="canvas-wrap">
+      <div class="canvas-bar">
+        <span id="statusText">Clicca su qualsiasi testo, link o pulsante nella pagina per modificarlo.</span>
+        <span id="liveLinkWrap"></span>
+      </div>
+      <iframe id="previewFrame" sandbox="allow-same-origin allow-scripts"></iframe>
+    </div>
+
+    <!-- Right Inspector Panel -->
+    <aside class="inspector">
+      <div id="noSelectionBox" class="empty-state">
+        <strong>Nessun elemento selezionato</strong><br /><br />
+        Fai clic su un titolo, un paragrafo, un pulsante o un link PDF nell'anteprima a sinistra per modificarne testo, collegamento, dimensione, colore o posizione.
+      </div>
+
+      <div id="inspectorControls" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span class="section-title" style="margin:0;">Elemento selezionato</span>
+          <span class="tag-pill" id="selectedTagName">P</span>
+        </div>
+
+        <!-- Testo / Contenuto -->
+        <div class="card">
+          <div class="section-title" style="margin:0;">Contenuto</div>
+          <div class="field">
+            <label>Testo (puoi anche scrivere direttamente nella pagina)</label>
+            <textarea id="propText" rows="3" style="resize:vertical;"></textarea>
+          </div>
+          <div class="row-3">
+            <button id="btnBold" title="Grassetto"><strong>B</strong></button>
+            <button id="btnItalic" title="Corsivo"><em>I</em></button>
+            <button id="btnUnderline" title="Sottolineato"><u>U</u></button>
+          </div>
+        </div>
+
+        <!-- Link / PDF -->
+        <div class="card" id="linkCard">
+          <div class="section-title" style="margin:0;">Collegamento Ipertestuale / PDF</div>
+          <div class="field">
+            <label>Indirizzo URL o percorso file (es. <code>cv-daniele-brundu.pdf</code>)</label>
+            <input type="text" id="propHref" placeholder="https://... oppure file.pdf" />
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer;">
+            <input type="checkbox" id="propTargetBlank" /> Apri in una nuova scheda
+          </label>
+          <button id="wrapLinkBtn" class="hidden">Trasforma questo elemento in un Link</button>
+        </div>
+
+        <!-- Tipografia & Colori -->
+        <div class="card">
+          <div class="section-title" style="margin:0;">Font e Colori</div>
+          <div class="row-2">
+            <div class="field">
+              <label>Dimensione font (px)</label>
+              <input type="number" id="propFontSize" min="8" max="120" step="1" />
+            </div>
+            <div class="field">
+              <label>Allineamento</label>
+              <select id="propTextAlign">
+                <option value="">Predefinito</option>
+                <option value="left">Sinistra</option>
+                <option value="center">Centro</option>
+                <option value="right">Destra</option>
+                <option value="justify">Giustificato</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Colore testo</label>
+              <input type="color" id="propColor" />
+            </div>
+            <div class="field">
+              <label>Colore sfondo</label>
+              <input type="color" id="propBgColor" />
+            </div>
+          </div>
+          <button id="resetBgBtn" style="font-size:11px; padding:4px 8px;">Rimuovi colore sfondo</button>
+        </div>
+
+        <!-- Posizione / Spostamento -->
+        <div class="card">
+          <div class="section-title" style="margin:0;">Spostamento / Spaziatura (px)</div>
+          <div class="row-2">
+            <div class="field">
+              <label>Margine Sinistro (sposta a destra)</label>
+              <input type="number" id="propMarginLeft" step="2" />
+            </div>
+            <div class="field">
+              <label>Margine Destro (sposta a sinistra)</label>
+              <input type="number" id="propMarginRight" step="2" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Margine Superiore</label>
+              <input type="number" id="propMarginTop" step="2" />
+            </div>
+            <div class="field">
+              <label>Margine Inferiore</label>
+              <input type="number" id="propMarginBottom" step="2" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Azioni sull'elemento -->
+        <div class="card">
+          <div class="section-title" style="margin:0;">Azioni Elemento</div>
+          <div class="row-2">
+            <button id="duplicateElBtn">Duplica blocco</button>
+            <button id="deleteElBtn" class="danger">Elimina</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const state = {
+      repo: localStorage.getItem('vcms_repo') || 'divergentfreedom/danielebrundu-new',
+      branch: localStorage.getItem('vcms_branch') || 'main',
+      token: localStorage.getItem('vcms_token') || '',
+      currentFile: '',
+      currentSha: '',
+      originalHtml: '',
+      undoStack: [],
+      selectedEl: null,
+      dirty: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, duration = 3000) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), duration);
+    }
+
+    function rgbToHex(rgb) {
+      if (!rgb || rgb === 'transparent' || rgb === 'rgba(0, 0, 0, 0)') return '#ffffff';
+      const res = rgb.match(/\d+/g);
+      if (!res || res.length < 3) return '#000000';
+      return '#' + res.slice(0, 3).map(x => parseInt(x).toString(16).padStart(2, '0')).join('');
+    }
+
+    function b64EncodeUnicode(str) {
+      return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, p1) => String.fromCharCode('0x' + p1)));
+    }
+    function b64DecodeUnicode(str) {
+      return decodeURIComponent(Array.prototype.map.call(atob(str.replace(/\s/g, '')), c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+    }
+
+    async function ghFetch(path, options = {}) {
+      const url = `https://api.github.com/repos/${state.repo}/${path}`;
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          'Authorization': `Bearer ${state.token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `Errore GitHub (${res.status})`);
+      }
+      return res.json();
+    }
+
+    async function loadHtmlFileList() {
+      try {
+        $('statusText').textContent = 'Lettura file dal repository...';
+        const items = await ghFetch(`contents?ref=${state.branch}`);
+        const htmlFiles = items
+          .filter(f => f.type === 'file' && f.name.endsWith('.html') && f.name !== 'admin.html')
+          .map(f => f.name);
+
+        const sel = $('pageSelect');
+        sel.innerHTML = '';
+        if (htmlFiles.length === 0) {
+          sel.innerHTML = '<option value="">Nessun file HTML trovato</option>';
+          return;
+        }
+        htmlFiles.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          sel.appendChild(opt);
+        });
+
+        const initial = htmlFiles.includes('index.html') ? 'index.html' : htmlFiles[0];
+        sel.value = initial;
+        await loadPage(initial);
+      } catch (e) {
+        showToast('Errore connessione GitHub: ' + e.message, 5000);
+        $('authModal').classList.remove('hidden');
+      }
+    }
+
+    async function loadPage(filename) {
+      if (!filename) return;
+      try {
+        $('statusText').textContent = `Caricamento ${filename}...`;
+        const data = await ghFetch(`contents/${filename}?ref=${state.branch}`);
+        state.currentFile = filename;
+        state.currentSha = data.sha;
+        state.originalHtml = b64DecodeUnicode(data.content);
+        state.undoStack = [];
+        state.dirty = false;
+        state.selectedEl = null;
+        $('undoBtn').disabled = true;
+        $('publishBtn').disabled = true;
+        updateInspector(null);
+
+        $('liveLinkWrap').innerHTML = `<a href="https://biblioteca.psicohub.eu/${filename === 'index.html' ? '' : filename}" target="_blank" style="color:var(--accent);font-weight:600;text-decoration:none;">Apri pagina live ↗</a>`;
+
+        renderInIframe(state.originalHtml);
+        $('statusText').textContent = `Stai modificando: ${filename} — Clicca su un elemento per editarlo.`;
+      } catch (e) {
+        showToast('Errore caricamento pagina: ' + e.message, 4000);
+      }
+    }
+
+    function renderInIframe(htmlString) {
+      const iframe = $('previewFrame');
+      const doc = iframe.contentDocument || iframe.contentWindow.document;
+
+      const baseTag = `<base href="https://biblioteca.psicohub.eu/" data-vcms-temp="true">`;
+      const editorStyle = `
+        <style data-vcms-temp="true">
+          [data-vcms-hover] { outline: 2px dashed #0284c7 !important; outline-offset: 2px !important; cursor: pointer !important; }
+          [data-vcms-selected] { outline: 2px solid #0284c7 !important; outline-offset: 2px !important; box-shadow: 0 0 0 4px rgba(2,132,199,0.2) !important; }
+        </style>
+      `;
+
+      let injected = htmlString;
+      if (injected.includes('<head>')) {
+        injected = injected.replace('<head>', `<head>\n${baseTag}\n${editorStyle}`);
+      } else {
+        injected = baseTag + editorStyle + injected;
+      }
+
+      doc.open();
+      doc.write(injected);
+      doc.close();
+
+      attachIframeListeners(doc);
+    }
+
+    function pushUndoState() {
+      const doc = $('previewFrame').contentDocument;
+      if (!doc) return;
+      state.undoStack.push(doc.body.innerHTML);
+      if (state.undoStack.length > 30) state.undoStack.shift();
+      $('undoBtn').disabled = false;
+      markDirty();
+    }
+
+    function markDirty() {
+      state.dirty = true;
+      $('publishBtn').disabled = false;
+    }
+
+    function attachIframeListeners(doc) {
+      let hoveredEl = null;
+
+      doc.addEventListener('mouseover', (e) => {
+        if (e.target === doc.body || e.target === doc.documentElement) return;
+        if (hoveredEl && hoveredEl !== state.selectedEl) {
+          hoveredEl.removeAttribute('data-vcms-hover');
+        }
+        hoveredEl = e.target;
+        if (hoveredEl !== state.selectedEl) {
+          hoveredEl.setAttribute('data-vcms-hover', 'true');
+        }
+      });
+
+      doc.addEventListener('mouseout', (e) => {
+        if (e.target) e.target.removeAttribute('data-vcms-hover');
+      });
+
+      doc.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.target === doc.body || e.target === doc.documentElement) return;
+        selectElement(e.target);
+      }, true);
+
+      doc.addEventListener('input', () => {
+        if (state.selectedEl) {
+          $('propText').value = state.selectedEl.innerText;
+          markDirty();
+        }
+      });
+    }
+
+    function selectElement(el) {
+      if (state.selectedEl) {
+        state.selectedEl.removeAttribute('data-vcms-selected');
+        state.selectedEl.removeAttribute('contenteditable');
+      }
+      state.selectedEl = el;
+      el.removeAttribute('data-vcms-hover');
+      el.setAttribute('data-vcms-selected', 'true');
+
+      const nonTextTags = ['IMG', 'SVG', 'VIDEO', 'IFRAME', 'HR', 'INPUT'];
+      if (!nonTextTags.includes(el.tagName)) {
+        el.setAttribute('contenteditable', 'true');
+        el.focus();
+      }
+
+      updateInspector(el);
+    }
+
+    function updateInspector(el) {
+      if (!el) {
+        $('noSelectionBox').classList.remove('hidden');
+        $('inspectorControls').classList.add('hidden');
+        return;
+      }
+      $('noSelectionBox').classList.add('hidden');
+      $('inspectorControls').classList.remove('hidden');
+
+      const win = $('previewFrame').contentWindow;
+      const computed = win.getComputedStyle(el);
+
+      $('selectedTagName').textContent = el.tagName;
+      $('propText').value = el.innerText || '';
+
+      const anchor = el.tagName === 'A' ? el : el.closest('a');
+      if (anchor) {
+        $('propHref').value = anchor.getAttribute('href') || '';
+        $('propHref').disabled = false;
+        $('propTargetBlank').checked = anchor.getAttribute('target') === '_blank';
+        $('propTargetBlank').disabled = false;
+        $('wrapLinkBtn').classList.add('hidden');
+      } else {
+        $('propHref').value = '';
+        $('propHref').disabled = true;
+        $('propTargetBlank').checked = false;
+        $('propTargetBlank').disabled = true;
+        $('wrapLinkBtn').classList.remove('hidden');
+      }
+
+      $('propFontSize').value = parseInt(computed.fontSize) || 16;
+      $('propTextAlign').value = el.style.textAlign || '';
+      $('propColor').value = rgbToHex(computed.color);
+      $('propBgColor').value = rgbToHex(computed.backgroundColor);
+
+      $('propMarginLeft').value = parseInt(computed.marginLeft) || 0;
+      $('propMarginRight').value = parseInt(computed.marginRight) || 0;
+      $('propMarginTop').value = parseInt(computed.marginTop) || 0;
+      $('propMarginBottom').value = parseInt(computed.marginBottom) || 0;
+    }
+
+    $('propText').addEventListener('focus', pushUndoState);
+    $('propText').addEventListener('input', (e) => {
+      if (!state.selectedEl) return;
+      state.selectedEl.innerText = e.target.value;
+      markDirty();
+    });
+
+    $('btnBold').addEventListener('click', () => {
+      if (!state.selectedEl) return;
+      pushUndoState();
+      state.selectedEl.style.fontWeight = state.selectedEl.style.fontWeight === 'bold' ? 'normal' : 'bold';
+    });
+    $('btnItalic').addEventListener('click', () => {
+      if (!state.selectedEl) return;
+      pushUndoState();
+      state.selectedEl.style.fontStyle = state.selectedEl.style.fontStyle === 'italic' ? 'normal' : 'italic';
+    });
+    $('btnUnderline').addEventListener('click', () => {
+      if (!state.selectedEl) return;
+      pushUndoState();
+      state.selectedEl.style.textDecoration = state.selectedEl.style.textDecoration === 'underline' ? 'none' : 'underline';
+    });
+
+    $('propHref').addEventListener('focus', pushUndoState);
+    $('propHref').addEventListener('input', (e) => {
+      if (!state.selectedEl) return;
+      const anchor = state.selectedEl.tagName === 'A' ? state.selectedEl : state.selectedEl.closest('a');
+      if (anchor) {
+        anchor.setAttribute('href', e.target.value);
+        markDirty();
+      }
+    });
+
+    $('propTargetBlank').addEventListener('change', (e) => {
+      if (!state.selectedEl) return;
+      const anchor = state.selectedEl.tagName === 'A' ? state.selectedEl : state.selectedEl.closest('a');
+      if (anchor) {
+        pushUndoState();
+        if (e.target.checked) {
+          anchor.setAttribute('target', '_blank');
+          anchor.setAttribute('rel', 'noopener noreferrer');
+        } else {
+          anchor.removeAttribute('target');
+          anchor.removeAttribute('rel');
+        }
+      }
+    });
+
+    $('wrapLinkBtn').addEventListener('click', () => {
+      if (!state.selectedEl) return;
+      pushUndoState();
+      const a = state.selectedEl.ownerDocument.createElement('a');
+      a.setAttribute('href', '#');
+      state.selectedEl.parentNode.insertBefore(a, state.selectedEl);
+      a.appendChild(state.selectedEl);
+      selectElement(a);
+      showToast('Elemento trasformato in link: inserisci ora l\'URL o il file PDF.');
+    });
+
+    $('propFontSize').addEventListener('change', (e) => {
+      if (!state.selectedEl) return;
+      pushUndoState();
+      state.selectedEl.style.fontSize = e.target.value + 'px';
+    });
+
+    $('propTextAlign').addEventListener('change', (e) => {
+      if (!state.selectedEl) return;
+      pushUndoState();
+      state.selectedEl.style.textAlign = e.target.value;
+    });
+
+    $('propColor').addEventListener('input', (e) => {
+      if (!state.selectedEl) return;
+      state.selectedEl.style.color = e.target.value;
+      markDirty();
+    });
+
+    $('propBgColor').addEventListener('input', (e) => {
+      if (!state.selectedEl) return;
+      state.selectedEl.style.backgroundColor = e.target.value;
+      markDirty();
+    });
+
+    $('resetBgBtn').addEventListener('click', () => {
+      if (!state.selectedEl) return;
+      pushUndoState();
+      state.selectedEl.style.backgroundColor = '';
+    });
+
+    ['Left', 'Right', 'Top', 'Bottom'].forEach(side => {
+      $('propMargin' + side).addEventListener('change', (e) => {
+        if (!state.selectedEl) return;
+        pushUndoState();
+        state.selectedEl.style['margin' + side] = e.target.value + 'px';
+      });
+    });
+
+    $('duplicateElBtn').addEventListener('click', () => {
+      if (!state.selectedEl) return;
+      pushUndoState();
+      const clone = state.selectedEl.cloneNode(true);
+      clone.removeAttribute('data-vcms-selected');
+      clone.removeAttribute('contenteditable');
+      state.selectedEl.parentNode.insertBefore(clone, state.selectedEl.nextSibling);
+      selectElement(clone);
+      showToast('Blocco duplicato.');
+    });
+
+    $('deleteElBtn').addEventListener('click', () => {
+      if (!state.selectedEl) return;
+      pushUndoState();
+      const toRemove = state.selectedEl;
+      state.selectedEl = null;
+      toRemove.remove();
+      updateInspector(null);
+      showToast('Elemento eliminato.');
+    });
+
+    $('undoBtn').addEventListener('click', () => {
+      if (state.undoStack.length === 0) return;
+      const prev = state.undoStack.pop();
+      const doc = $('previewFrame').contentDocument;
+      doc.body.innerHTML = prev;
+      state.selectedEl = null;
+      updateInspector(null);
+      if (state.undoStack.length === 0) $('undoBtn').disabled = true;
+      showToast('Modifica annullata.');
+    });
+
+    function getCleanHtml() {
+      const doc = $('previewFrame').contentDocument;
+      const cloneDoc = doc.documentElement.cloneNode(true);
+
+      cloneDoc.querySelectorAll('[data-vcms-temp]').forEach(el => el.remove());
+      cloneDoc.querySelectorAll('[data-vcms-hover]').forEach(el => el.removeAttribute('data-vcms-hover'));
+      cloneDoc.querySelectorAll('[data-vcms-selected]').forEach(el => el.removeAttribute('data-vcms-selected'));
+      cloneDoc.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+      cloneDoc.querySelectorAll('[style=""]').forEach(el => el.removeAttribute('style'));
+
+      return '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+    }
+
+    $('publishBtn').addEventListener('click', async () => {
+      if (!state.currentFile || !state.dirty) return;
+      const btn = $('publishBtn');
+      btn.disabled = true;
+      btn.textContent = 'Pubblicazione...';
+
+      try {
+        const cleanHtml = getCleanHtml();
+        const res = await ghFetch(`contents/${state.currentFile}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            message: `Aggiornamento visuale ${state.currentFile} da Visual CMS`,
+            content: b64EncodeUnicode(cleanHtml),
+            sha: state.currentSha,
+            branch: state.branch
+          })
+        });
+
+        state.currentSha = res.content.sha;
+        state.originalHtml = cleanHtml;
+        state.dirty = false;
+        btn.textContent = 'Pubblica su GitHub';
+        showToast('Pubblicato! Cloudflare aggiornerà il sito tra ~20 secondi.', 4500);
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = 'Pubblica su GitHub';
+        showToast('Errore durante la pubblicazione: ' + e.message, 5000);
+      }
+    });
+
+    $('pageSelect').addEventListener('change', (e) => loadPage(e.target.value));
+    $('reloadPageBtn').addEventListener('click', () => loadPage($('pageSelect').value));
+    $('viewportBtn').addEventListener('click', () => {
+      const f = $('previewFrame');
+      f.classList.toggle('mobile-view');
+      $('viewportBtn').textContent = f.classList.contains('mobile-view') ? 'Vista Desktop' : 'Vista Mobile';
+    });
+
+    // Toggle Tema Chiaro / Scuro (predefinito: Chiaro)
+    if (localStorage.getItem('vcms_theme') === 'dark') {
+      document.body.classList.add('dark-theme');
+      $('themeBtn').textContent = 'Tema Chiaro';
+    }
+    $('themeBtn').addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark-theme');
+      localStorage.setItem('vcms_theme', isDark ? 'dark' : 'light');
+      $('themeBtn').textContent = isDark ? 'Tema Chiaro' : 'Tema Scuro';
+    });
+
+    $('settingsBtn').addEventListener('click', () => {
+      $('repoInput').value = state.repo;
+      $('branchInput').value = state.branch;
+      $('tokenInput').value = state.token;
+      $('authModal').classList.remove('hidden');
+    });
+
+    $('connectBtn').addEventListener('click', () => {
+      const repo = $('repoInput').value.trim();
+      const branch = $('branchInput').value.trim() || 'main';
+      const token = $('tokenInput').value.trim();
+      if (!repo || !token) {
+        showToast('Inserisci sia il repository che il token GitHub.');
+        return;
+      }
+      state.repo = repo;
+      state.branch = branch;
+      state.token = token;
+      localStorage.setItem('vcms_repo', repo);
+      localStorage.setItem('vcms_branch', branch);
+      localStorage.setItem('vcms_token', token);
+      $('repoBadge').textContent = repo.split('/')[1] || repo;
+      $('authModal').classList.add('hidden');
+      loadHtmlFileList();
+    });
+
+    if (state.token) {
+      $('authModal').classList.add('hidden');
+      $('repoBadge').textContent = state.repo.split('/')[1] || state.repo;
+      loadHtmlFileList();
+    }
+  </script>
+</body>
+</html>
