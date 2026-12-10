@@ -2950,25 +2950,13 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
         extLink.href = 'https://youtu.be/' + item.youtubeId + (ch.seconds > 0 ? ('?t=' + ch.seconds) : '');
       }
 
-      if (activeYtPlayer && typeof activeYtPlayer.seekTo === 'function') {
-        activeYtPlayer.seekTo(ch.seconds, true);
-        if (typeof activeYtPlayer.playVideo === 'function') {
-          activeYtPlayer.playVideo();
-        }
-      } else if (item.youtubeId) {
-        const iframeEl = slot.querySelector('iframe');
-        if (iframeEl && iframeEl.contentWindow) {
-          iframeEl.contentWindow.postMessage(JSON.stringify({
-            event: 'command',
-            func: 'seekTo',
-            args: [ch.seconds, true]
-          }), '*');
-          iframeEl.contentWindow.postMessage(JSON.stringify({
-            event: 'command',
-            func: 'playVideo',
-            args: []
-          }), '*');
-        }
+      if (item.youtubeId) {
+        const ytSrc = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(item.youtubeId) +
+          '?rel=0&playsinline=1&autoplay=1&start=' + Math.max(0, Number(ch.seconds) || 0);
+        slot.innerHTML = '<iframe src="' + ytSrc + '" title="' + item.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;') +
+          '" style="width:100%;aspect-ratio:16/9;border:0;display:block" ' +
+          'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+          'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
       } else {
         const videoEl = slot.querySelector('video');
         if (videoEl) {
@@ -3016,32 +3004,13 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
       if (!item.url) {
         slot.innerHTML = '<div style="padding: 2.2rem 1.2rem; text-align: center; color: #cbd5e1; font-size: 0.9rem;">Video-guida in fase di pubblicazione. Torna a breve per visualizzare il tutorial.</div>';
       } else if (item.youtubeId || /youtube\.com|youtube-nocookie\.com|youtu\.be/i.test(item.url)) {
-        slot.innerHTML = '<div id="vgYtMount" style="width: 100%; aspect-ratio: 16 / 9;"></div>';
-        ensureYouTubeApi().then(() => {
-          if (!document.getElementById('vgYtMount')) return;
-          const isHttp = /^https?:$/i.test(window.location.protocol);
-          const pVars = {
-            start: initialSeconds,
-            rel: 0,
-            playsinline: 1
-          };
-          if (isHttp && window.location.origin && window.location.origin !== 'null') {
-            pVars.origin = window.location.origin;
-          }
-          activeYtPlayer = new YT.Player('vgYtMount', {
-            host: 'https://www.youtube.com',
-            videoId: item.youtubeId,
-            playerVars: pVars,
-            events: {
-              onReady: function(ev) {
-                try {
-                  const ifr = ev.target.getIframe();
-                  if (ifr) ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-                } catch (e) {}
-              }
-            }
-          });
-        });
+        const ytId = item.youtubeId;
+        const ytSrc = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(ytId) +
+          '?rel=0&playsinline=1' + (initialSeconds > 0 ? ('&start=' + initialSeconds) : '');
+        slot.innerHTML = '<iframe src="' + ytSrc + '" title="' + item.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;') +
+          '" style="width:100%;aspect-ratio:16/9;border:0;display:block" ' +
+          'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+          'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
       } else if (/drive\.google\.com/i.test(item.url)) {
         slot.innerHTML = '<iframe src="' + item.url + '" style="width: 100%; aspect-ratio: 16 / 9; border: 0; display: block;" allow="autoplay; fullscreen" allowfullscreen></iframe>';
       } else {
