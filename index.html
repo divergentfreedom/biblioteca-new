@@ -14,6 +14,7 @@
       <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="origin">
   <title>Biblioteca Digitale Online | Villaggio Globale</title>
   <style>
     :root {
@@ -2847,7 +2848,7 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
     const VIDEO_GUIDES_DATA = {
       0: {
         title: "0. Tour guidato completo del portale (15 min)",
-        url: "https://www.youtube-nocookie.com/embed/PCI9pix31s8",
+        url: "https://www.youtube.com/embed/PCI9pix31s8",
         youtubeId: "PCI9pix31s8",
         chapters: [
           { time: "00:00", seconds: 0, label: "Introduzione al portale e video-guide rapide" },
@@ -2951,12 +2952,12 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
       }
 
       if (item.youtubeId) {
-        const ytSrc = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(item.youtubeId) +
+        const ytSrc = 'https://www.youtube.com/embed/' + encodeURIComponent(item.youtubeId) +
           '?rel=0&playsinline=1&autoplay=1&start=' + Math.max(0, Number(ch.seconds) || 0);
         slot.innerHTML = '<iframe src="' + ytSrc + '" title="' + item.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;') +
           '" style="width:100%;aspect-ratio:16/9;border:0;display:block" ' +
           'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
-          'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+          'referrerpolicy="origin" allowfullscreen></iframe>';
       } else {
         const videoEl = slot.querySelector('video');
         if (videoEl) {
@@ -3005,12 +3006,12 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
         slot.innerHTML = '<div style="padding: 2.2rem 1.2rem; text-align: center; color: #cbd5e1; font-size: 0.9rem;">Video-guida in fase di pubblicazione. Torna a breve per visualizzare il tutorial.</div>';
       } else if (item.youtubeId || /youtube\.com|youtube-nocookie\.com|youtu\.be/i.test(item.url)) {
         const ytId = item.youtubeId;
-        const ytSrc = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(ytId) +
+        const ytSrc = 'https://www.youtube.com/embed/' + encodeURIComponent(ytId) +
           '?rel=0&playsinline=1' + (initialSeconds > 0 ? ('&start=' + initialSeconds) : '');
         slot.innerHTML = '<iframe src="' + ytSrc + '" title="' + item.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;') +
           '" style="width:100%;aspect-ratio:16/9;border:0;display:block" ' +
           'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
-          'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+          'referrerpolicy="origin" allowfullscreen></iframe>';
       } else if (/drive\.google\.com/i.test(item.url)) {
         slot.innerHTML = '<iframe src="' + item.url + '" style="width: 100%; aspect-ratio: 16 / 9; border: 0; display: block;" allow="autoplay; fullscreen" allowfullscreen></iframe>';
       } else {
