@@ -2952,14 +2952,19 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
       }
 
       if (item.youtubeId) {
+        const iframeEl = slot ? slot.querySelector('iframe[data-vg-youtube="1"]') : null;
         const ytSrc = 'https://www.youtube.com/embed/' + encodeURIComponent(item.youtubeId) +
           '?rel=0&playsinline=1&autoplay=1&start=' + Math.max(0, Number(ch.seconds) || 0);
-        slot.innerHTML = '<iframe src="' + ytSrc + '" title="' + item.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;') +
-          '" style="width:100%;aspect-ratio:16/9;border:0;display:block" ' +
-          'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
-          'referrerpolicy="origin" allowfullscreen></iframe>';
+        if (iframeEl) {
+          iframeEl.src = ytSrc;
+        } else if (slot) {
+          slot.innerHTML = '<iframe data-vg-youtube="1" src="' + ytSrc + '" title="' + item.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;') +
+            '" style="width:100%;aspect-ratio:16/9;border:0;display:block" ' +
+            'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+            'referrerpolicy="origin" allowfullscreen></iframe>';
+        }
       } else {
-        const videoEl = slot.querySelector('video');
+        const videoEl = slot ? slot.querySelector('video') : null;
         if (videoEl) {
           videoEl.currentTime = ch.seconds;
           videoEl.play();
@@ -3005,10 +3010,9 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
       if (!item.url) {
         slot.innerHTML = '<div style="padding: 2.2rem 1.2rem; text-align: center; color: #cbd5e1; font-size: 0.9rem;">Video-guida in fase di pubblicazione. Torna a breve per visualizzare il tutorial.</div>';
       } else if (item.youtubeId || /youtube\.com|youtube-nocookie\.com|youtu\.be/i.test(item.url)) {
-        const ytId = item.youtubeId;
-        const ytSrc = 'https://www.youtube.com/embed/' + encodeURIComponent(ytId) +
+        const ytSrc = 'https://www.youtube.com/embed/' + encodeURIComponent(item.youtubeId) +
           '?rel=0&playsinline=1' + (initialSeconds > 0 ? ('&start=' + initialSeconds) : '');
-        slot.innerHTML = '<iframe src="' + ytSrc + '" title="' + item.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;') +
+        slot.innerHTML = '<iframe data-vg-youtube="1" src="' + ytSrc + '" title="' + item.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;') +
           '" style="width:100%;aspect-ratio:16/9;border:0;display:block" ' +
           'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
           'referrerpolicy="origin" allowfullscreen></iframe>';
