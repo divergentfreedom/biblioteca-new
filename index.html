@@ -2641,7 +2641,7 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
         <div class="vg-card" data-vg-id="0" style="border: 1.5px solid var(--primary-light); border-radius: 10px; padding: 0.95rem 1.1rem; background: var(--accent-soft); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
           <div style="flex: 1; min-width: 230px;">
             <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #ffffff; background: var(--primary); padding: 2px 8px; border-radius: 999px;">Video 0 • Guida Completa (15 min)</span>
-            <h3 style="font-size: 1rem; color: var(--primary); margin: 0.3rem 0 0.2rem 0;">Tour guidato completo del portale</h3>
+            <h3 style="font-size: 1rem; color: var(--primary); margin: 0.3rem 0 0.2rem 0;">Tour guidato completo del portale (registrazione continua)</h3>
             <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">Walkthrough unico e fluido di 15 minuti su ricerca, filtri, Area Riservata, scelta/caricamento tesine e importazione bibliografie APA.</p>
           </div>
           <button type="button" onclick="playVideoGuide(0)" style="padding: 0.55rem 1rem; border-radius: 8px; border: none; background: var(--primary); color: #ffffff; font-size: 0.84rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;">
@@ -2735,7 +2735,7 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
   <script>
     // Configurazione URL delle 6 video-guide (inserisci qui i link .mp4 o embed YouTube/Drive quando pronti)
     const VIDEO_GUIDES_DATA = {
-      0: { title: "0. Tour guidato completo del portale (15 min)", url: "https://www.youtube.com/embed/PCI9pix31s8" },
+      0: { title: "0. Tour guidato completo del portale (15 min)", url: "https://www.youtube-nocookie.com/embed/PCI9pix31s8?rel=0" },
       1: { title: "1. Benvenuti nel portale del Villaggio Globale", url: "video/video-1-benvenuti.mp4" },
       2: { title: "2. Come cercare articoli, manuali e tesine con i tag", url: "video/video-2-ricerca-tag.mp4" },
       3: { title: "3. Come sbloccare l'Area Riservata", url: "video/video-3-sblocco-area-riservata.mp4" },
@@ -2799,7 +2799,7 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
       if (!item.url) {
         slot.innerHTML = '<div style="padding: 2.2rem 1.2rem; text-align: center; color: #cbd5e1; font-size: 0.9rem;">Video-guida in fase di pubblicazione. Torna a breve per visualizzare il tutorial.</div>';
       } else if (/youtube\.com|youtu\.be|drive\.google\.com/i.test(item.url)) {
-        slot.innerHTML = '<iframe src="' + item.url + '" style="width: 100%; aspect-ratio: 16 / 9; border: 0; display: block;" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+        slot.innerHTML = '<iframe src="' + item.url + '" title="' + item.title.replace(/"/g, '&quot;') + '" style="width: 100%; aspect-ratio: 16 / 9; border: 0; display: block;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
       } else {
         slot.innerHTML = '<video src="' + item.url + '" controls autoplay style="width: 100%; max-height: 440px; display: block;"></video>';
       }
