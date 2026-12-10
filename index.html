@@ -14,7 +14,6 @@
       <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="referrer" content="origin">
   <title>Biblioteca Digitale Online | Villaggio Globale</title>
   <style>
     :root {
@@ -2743,7 +2742,6 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
         </div>
         <div id="vgPlayerLayout" class="vg-player-layout">
           <div id="vgMediaSlot" style="width: 100%; border-radius: 9px; overflow: hidden; background: #000000; border: 1px solid var(--border);"></div>
-          <div id="vgChaptersSlot" class="vg-chapters-panel" style="display: none;"></div>
         </div>
       </div>
 
@@ -2848,20 +2846,9 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
     const VIDEO_GUIDES_DATA = {
       0: {
         title: "0. Tour guidato completo del portale (15 min)",
-        url: "https://www.youtube.com/embed/PCI9pix31s8",
+        url: "https://www.youtube-nocookie.com/embed/PCI9pix31s8",
         youtubeId: "PCI9pix31s8",
-        chapters: [
-          { time: "00:00", seconds: 0, label: "Introduzione al portale e video-guide rapide" },
-          { time: "02:02", seconds: 122, label: "Catalogo Articoli Scientifici (DOI) e ricerca per tag" },
-          { time: "03:32", seconds: 212, label: "Sezione Manuali, Testi Didattici e Tesine (PDF)" },
-          { time: "04:37", seconds: 277, label: "Come sbloccare l'Area Riservata con il PIN" },
-          { time: "05:35", seconds: 335, label: "Scegliere e prenotare una tesina (o liberarla)" },
-          { time: "08:13", seconds: 493, label: "Manuali e risorse per scrivere la tesina su Drive" },
-          { time: "08:51", seconds: 531, label: "Gestione Segreteria e Staff (modifica e aggiunta argomenti)" },
-          { time: "11:02", seconds: 662, label: "Caricare una tesina nell'archivio PDF" },
-          { time: "13:20", seconds: 800, label: "Importare una bibliografia in formato APA" },
-          { time: "15:18", seconds: 918, label: "Video brevi da 1 minuto, contatti e saluti finali" }
-        ]
+        chapters: []
       },
       1: { title: "1. Benvenuti nel portale del Villaggio Globale", url: "video/video-1-benvenuti.mp4" },
       2: { title: "2. Come cercare articoli, manuali e tesine con i tag", url: "video/video-2-ricerca-tag.mp4" },
@@ -2939,118 +2926,53 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
       }
     }
 
-    function seekVideoChapter(id, chapterIndex) {
-      const item = VIDEO_GUIDES_DATA[id];
-      if (!item || !item.chapters || !item.chapters[chapterIndex]) return;
-      const ch = item.chapters[chapterIndex];
-      const slot = document.getElementById('vgMediaSlot');
-      const chaptersSlot = document.getElementById('vgChaptersSlot');
-      const extLink = document.getElementById('vgExternalYtLink');
-
-      if (extLink && item.youtubeId) {
-        extLink.href = 'https://youtu.be/' + item.youtubeId + (ch.seconds > 0 ? ('?t=' + ch.seconds) : '');
-      }
-
-      if (item.youtubeId) {
-        const iframeEl = slot ? slot.querySelector('iframe[data-vg-youtube="1"]') : null;
-        const ytSrc = 'https://www.youtube.com/embed/' + encodeURIComponent(item.youtubeId) +
-          '?rel=0&playsinline=1&autoplay=1&start=' + Math.max(0, Number(ch.seconds) || 0);
-        if (iframeEl) {
-          iframeEl.src = ytSrc;
-        } else if (slot) {
-          slot.innerHTML = '<iframe data-vg-youtube="1" src="' + ytSrc + '" title="' + item.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;') +
-            '" style="width:100%;aspect-ratio:16/9;border:0;display:block" ' +
-            'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
-            'referrerpolicy="origin" allowfullscreen></iframe>';
-        }
-      } else {
-        const videoEl = slot ? slot.querySelector('video') : null;
-        if (videoEl) {
-          videoEl.currentTime = ch.seconds;
-          videoEl.play();
-        }
-      }
-
-      if (chaptersSlot) {
-        chaptersSlot.querySelectorAll('.vg-chapter-btn').forEach((btn, idx) => {
-          btn.classList.toggle('active', idx === chapterIndex);
-        });
-      }
-    }
-
-    function playVideoGuide(id, startChapterIndex = 0) {
+    function playVideoGuide(id) {
       const item = VIDEO_GUIDES_DATA[id];
       if (!item) return;
       const container = document.getElementById('vgPlayerContainer');
       const titleEl = document.getElementById('vgActiveTitle');
       const slot = document.getElementById('vgMediaSlot');
-      const chaptersSlot = document.getElementById('vgChaptersSlot');
+      const extLink = document.getElementById('vgExternalYtLink');
       const layout = document.getElementById('vgPlayerLayout');
       const modalBox = document.getElementById('vgModalBox');
-      const extLink = document.getElementById('vgExternalYtLink');
 
       if (activeYtPlayer && typeof activeYtPlayer.destroy === 'function') {
         try { activeYtPlayer.destroy(); } catch (e) {}
       }
       activeYtPlayer = null;
-
       titleEl.textContent = item.title;
-      const hasChapters = Array.isArray(item.chapters) && item.chapters.length > 0;
-      const initialSeconds = hasChapters && item.chapters[startChapterIndex] ? item.chapters[startChapterIndex].seconds : 0;
 
-      if (extLink) {
-        if (item.youtubeId) {
-          extLink.href = 'https://youtu.be/' + item.youtubeId + (initialSeconds > 0 ? ('?t=' + initialSeconds) : '');
+      if (item.youtubeId) {
+        if (extLink) {
+          extLink.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(item.youtubeId);
+          extLink.textContent = 'Vai a YouTube per vedere i capitoli ↗';
           extLink.style.display = 'inline-flex';
-        } else {
-          extLink.style.display = 'none';
         }
-      }
-
-      if (!item.url) {
-        slot.innerHTML = '<div style="padding: 2.2rem 1.2rem; text-align: center; color: #cbd5e1; font-size: 0.9rem;">Video-guida in fase di pubblicazione. Torna a breve per visualizzare il tutorial.</div>';
-      } else if (item.youtubeId || /youtube\.com|youtube-nocookie\.com|youtu\.be/i.test(item.url)) {
-        const ytSrc = 'https://www.youtube.com/embed/' + encodeURIComponent(item.youtubeId) +
-          '?rel=0&playsinline=1' + (initialSeconds > 0 ? ('&start=' + initialSeconds) : '');
-        slot.innerHTML = '<iframe data-vg-youtube="1" src="' + ytSrc + '" title="' + item.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;') +
+        const ytSrc = 'https://www.youtube.com/embed/' + encodeURIComponent(item.youtubeId) + '?rel=0&playsinline=1';
+        slot.innerHTML = '<iframe src="' + ytSrc + '" title="' + item.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;') +
           '" style="width:100%;aspect-ratio:16/9;border:0;display:block" ' +
           'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
-          'referrerpolicy="origin" allowfullscreen></iframe>';
+          'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+      } else if (!item.url) {
+        if (extLink) extLink.style.display = 'none';
+        slot.innerHTML = '<div style="padding:2.2rem 1.2rem;text-align:center;color:#cbd5e1;font-size:.9rem;">Video-guida in fase di pubblicazione.</div>';
       } else if (/drive\.google\.com/i.test(item.url)) {
-        slot.innerHTML = '<iframe src="' + item.url + '" style="width: 100%; aspect-ratio: 16 / 9; border: 0; display: block;" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+        if (extLink) extLink.style.display = 'none';
+        slot.innerHTML = '<iframe src="' + item.url + '" style="width:100%;aspect-ratio:16/9;border:0;display:block" allow="autoplay; fullscreen" allowfullscreen></iframe>';
       } else {
-        slot.innerHTML = '<video src="' + item.url + '" controls autoplay style="width: 100%; max-height: 440px; display: block;"></video>';
+        if (extLink) extLink.style.display = 'none';
+        slot.innerHTML = '<video src="' + item.url + '" controls autoplay style="width:100%;max-height:440px;display:block"></video>';
       }
 
-      if (hasChapters && chaptersSlot) {
-        let htmlCh = '<div class="vg-chapters-header">Capitoli del video (' + item.chapters.length + ')</div>';
-        item.chapters.forEach((ch, idx) => {
-          const activeCls = idx === startChapterIndex ? ' active' : '';
-          htmlCh += '<button type="button" class="vg-chapter-btn' + activeCls + '" onclick="seekVideoChapter(' + id + ', ' + idx + ')">' +
-            '<span class="vg-chapter-time">' + ch.time + '</span>' +
-            '<span>' + ch.label + '</span>' +
-            '</button>';
-        });
-        chaptersSlot.innerHTML = htmlCh;
-        chaptersSlot.style.display = 'flex';
-        if (layout) layout.classList.add('with-chapters');
-        if (modalBox) modalBox.classList.add('has-chapters');
-      } else if (chaptersSlot) {
-        chaptersSlot.innerHTML = '';
-        chaptersSlot.style.display = 'none';
-        if (layout) layout.classList.remove('with-chapters');
-        if (modalBox) modalBox.classList.remove('has-chapters');
-      }
-
+      if (layout) layout.classList.remove('with-chapters');
+      if (modalBox) modalBox.classList.remove('has-chapters');
       container.style.display = 'block';
       container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-
     function closeActiveVideoPlayer() {
       const container = document.getElementById('vgPlayerContainer');
       const slot = document.getElementById('vgMediaSlot');
-      const chaptersSlot = document.getElementById('vgChaptersSlot');
       const layout = document.getElementById('vgPlayerLayout');
       const modalBox = document.getElementById('vgModalBox');
       const extLink = document.getElementById('vgExternalYtLink');
@@ -3059,10 +2981,6 @@ window.depBibImporter=createBibImporter({rootId:'depBibContent',prefix:'dep-bib-
       }
       activeYtPlayer = null;
       if (slot) slot.innerHTML = '';
-      if (chaptersSlot) {
-        chaptersSlot.innerHTML = '';
-        chaptersSlot.style.display = 'none';
-      }
       if (extLink) extLink.style.display = 'none';
       if (layout) layout.classList.remove('with-chapters');
       if (modalBox) modalBox.classList.remove('has-chapters');
